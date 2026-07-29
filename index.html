@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlowFit - حاسبة السعرات والبروتين</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="main-container">
+        <!-- الهيدر واللوجو -->
+        <div class="header-section">
+            <h1 class="brand-logo">GLOW FIT</h1>
+            <p class="subtitle font-bold">حاسبة السعرات والبروتين ✨</p>
+            <p class="desc">احسب احتياجك اليومي بدقة خلال ثوانٍ</p>
+        </div>
+
+        <!-- كارت الحاسبة -->
+        <div class="calculator-card">
+            <form id="calorie-form">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label for="gender">👤 الجنس</label>
+                        <select id="gender" required>
+                            <option value="" disabled selected>اختر الجنس</option>
+                            <option value="male">ذكر</option>
+                            <option value="female">أنثى</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="age">📅 العمر</label>
+                        <input type="number" id="age" placeholder="مثال: 25" required min="1">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="height">📏 الطول (سم)</label>
+                        <input type="number" id="height" placeholder="مثال: 170" required min="1">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="weight">⚖️ الوزن (كجم)</label>
+                        <input type="number" id="weight" placeholder="مثال: 70" required min="1">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="activity">🏃 مستوى النشاط</label>
+                        <select id="activity" required>
+                            <option value="" disabled selected>اختر مستوى النشاط</option>
+                            <option value="sedentary">خفيف (قليل الحركة)</option>
+                            <option value="light">نشاط خفيف (1-3 أيام)</option>
+                            <option value="moderate">نشاط متوسط (3-5 أيام)</option>
+                            <option value="active">نشاط عالي (6-7 أيام)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="goal">🎯 الهدف</label>
+                        <select id="goal" required>
+                            <option value="" disabled selected>اختر الهدف</option>
+                            <option value="lose">خسارة وزن (تنشيف)</option>
+                            <option value="maintain">محافظة على الوزن</option>
+                            <option value="gain">زيادة وزن (تضخيم)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" id="calc-btn">
+                    <span>🧮</span> احسب احتياجك
+                </button>
+                <p class="privacy-note">🔒 بياناتك آمنة ولا يتم حفظها</p>
+            </form>
+
+            <div id="error-box" class="error-box hidden"></div>
+        </div>
+
+        <!-- قسم النتائج -->
+        <div id="result-box" class="results-container hidden">
+            <h3 class="results-title">✨ نتيجتك ✨</h3>
+            <div class="results-grid">
+                <!-- كارت السعرات -->
+                <div class="result-card calories-card">
+                    <div class="card-icon pink-icon">🔥</div>
+                    <span class="card-label">السعرات اليومية</span>
+                    <h4 id="tdee-val" class="card-value">0</h4>
+                    <span class="card-unit">سعرة</span>
+                    <div class="card-footer">هذا هو عدد السعرات الذي يحتاجه جسمك يومياً للوصول إلى هدفك</div>
+                </div>
+
+                <!-- كارت البروتين -->
+                <div class="result-card protein-card">
+                    <div class="card-icon purple-icon">💪</div>
+                    <span class="card-label">البروتين اليومي</span>
+                    <h4 id="protein-val" class="card-value">0</h4>
+                    <span class="card-unit">جم</span>
+                    <div class="card-footer">هذه هي كمية البروتين التي يحتاجها جسمك يومياً للحفاظ على عضلاتك</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- السكريبتات -->
+    <script src="js/config.js"></script>
+    <script src="js/messages.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
