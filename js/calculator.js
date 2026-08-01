@@ -8,7 +8,9 @@ function calculateBMR(weight, height, age, gender) {
 
     if (isNaN(w) || isNaN(h) || isNaN(a)) return 0;
 
-    if (gender === 'male' || gender === 'ذكر') {
+    // دعم مختلف صيغ الإدخال للجنس
+    const g = String(gender).toLowerCase();
+    if (g === 'male' || g === 'ذكر') {
         return (10 * w) + (6.25 * h) - (5 * a) + 5;
     } else {
         return (10 * w) + (6.25 * h) - (5 * a) - 161;
@@ -16,34 +18,38 @@ function calculateBMR(weight, height, age, gender) {
 }
 
 /**
- * 2 & 3. حساب السعرات اليومية (TDEE) بمعاملات نشاط متدرجة وعجز متوازن
+ * 2 & 3. حساب السعرات اليومية (TDEE)
+ * - للرجال: خصم 500 سعرة للتنشيف (يعطي ~1600 سعرة للحيود العالية).
+ * - للنساء: خصم 300 سعرة متوازن ومخصص للأجسام الصغيرة.
  */
 function calculateTDEE(bmr, activityLevel, goal, gender) {
-    // معاملات نشاط خفيفة ومتدرجة لمنع القفزات الكبيرة (~150-200 سعرة بين المستويات)
+    const g = String(gender).toLowerCase();
+    const isFemale = (g === 'female' || g === 'أنثى');
+
+    // معاملات النشاط
     const activityFactors = {
-        sedentary: 1.2,    // خامل / قليل الحركة
-        light: 1.35,       // نشاط خفيف (1-3 أيام)
-        moderate: 1.45,    // نشاط متوسط (3-5 أيام)
-        active: 1.55       // نشاط عالي (6-7 أيام)
+        sedentary: 1.2,    // قليل الحركة
+        light: 1.35,       // نشاط خفيف
+        moderate: 1.45,    // نشاط متوسط
+        active: 1.55       // نشاط عالي
     };
 
     const factor = activityFactors[activityLevel] || 1.2;
-    const maintenanceCalories = bmr * factor; // سعرات المحافظة
+    const maintenanceCalories = bmr * factor;
 
     let finalCalories = maintenanceCalories;
 
     if (goal === 'lose') {
-        // خصم معتدل (300 إلى 350 سعرة) للتنشيف الآمن
-        const deficit = (gender === 'female' || gender === 'أنثى') ? 300 : 400;
+        // خصم 500 للرجال لتنشيف أقوى، و 300 للنساء لعدم الهبوط الحاد
+        const deficit = isFemale ? 300 : 500;
         finalCalories = maintenanceCalories - deficit;
     } else if (goal === 'gain') {
-        // زيادة معتدلة (300 إلى 400 سعرة) للتضخيم
-        const surplus = (gender === 'female' || gender === 'أنثى') ? 300 : 400;
+        const surplus = isFemale ? 300 : 400;
         finalCalories = maintenanceCalories + surplus;
     }
 
     // حد أدنى آمن للأمان الصحي
-    const minCalories = (gender === 'female' || gender === 'أنثى') ? 1200 : 1500;
+    const minCalories = isFemale ? 1200 : 1500;
 
     if (goal === 'lose' && finalCalories < minCalories) {
         finalCalories = minCalories;
@@ -53,7 +59,7 @@ function calculateTDEE(bmr, activityLevel, goal, gender) {
 }
 
 /**
- * 4. حساب احتیاج البروتين الذكي
+ * 4. حساب احتياج البروتين الذكي
  */
 function calculateSmartProtein(weight, height, activityLevel, goal) {
     const w = parseFloat(weight);
@@ -61,18 +67,17 @@ function calculateSmartProtein(weight, height, activityLevel, goal) {
 
     if (isNaN(w) || isNaN(h)) return 0;
 
-    // حساب الوزن المستهدف التقديري بناءً على الطول
+    // حساب الوزن المستهدف التقديري بناءً على الطول (Ideal Weight)
     const heightInMeters = h / 100;
     const targetWeight = 22.5 * (heightInMeters * heightInMeters);
 
-    // إذا كان الوزن أعلى بـ 20% من المثالي نستخدم المستهدف، وإلا نعتمد الوزن الحالي
+    // استخدام الوزن المستهدف إذا كان الوزن الحالي أعلى بـ 20%
     const weightToUse = (w > targetWeight * 1.2) ? targetWeight : w;
 
-    let proteinFactor = 1.6; // للمحافظة
+    let proteinFactor = 1.6;
 
     if (goal === 'lose') {
-        // 1.8 إلى 1.9 جم/كجم للتنشيف وحماية العضلات
-        proteinFactor = (activityLevel === 'sedentary') ? 1.5 : 1.9;
+        proteinFactor = (activityLevel === 'sedentary') ? 1.6 : 1.9;
     } else if (goal === 'gain') {
         proteinFactor = 2.0;
     }
